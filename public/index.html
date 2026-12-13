@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ================================================================ -->
+    <!-- AUTHENTICATION VIEW (Sign In / Sign Up)                          -->
+    <!-- ================================================================ -->
+    <main id="auth-view" class="auth-wrapper">
+      <section class="auth-card">
+        <div class="brand-header">
+          <div class="brand-icon" aria-hidden="true">$</div>
+          <div>
+            <h1>Expense Tracker</h1>
+            <p class="subtitle">Track spending, analyze categories, and archive history</p>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button
+            type="button"
+            id="tab-signin"
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            id="tab-signup"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="signin-form" class="auth-form">
+          <div class="form-group">
+            <label for="signin-email">Email Address</label>
+            <input
+              type="email"
+              id="signin-email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="signin-password">Password</label>
+            <input
+              type="password"
+              id="signin-password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input
+              type="text"
+              id="signup-name"
+              placeholder="Alex Rivera"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="signup-email">Email Address</label>
+            <input
+              type="email"
+              id="signup-email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password (min. 6 characters)</label>
+            <input
+              type="password"
+              id="signup-password"
+              placeholder="Create a secure password"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- AUTHENTICATED DASHBOARD VIEW                                     -->
+    <!-- ================================================================ -->
+    <div id="dashboard-view" class="dashboard hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-brand">
+            <span class="brand-icon small" aria-hidden="true">$</span>
+            <span class="brand-title">Personal Expense Tracker</span>
+          </div>
+          <div class="topbar-user">
+            <div class="user-meta">
+              <strong id="user-name">User</strong>
+              <span id="user-email">user@example.com</span>
+            </div>
+            <button type="button" id="logout-btn" class="btn btn-outline">Log Out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- Analytics Summary Cards -->
+        <section class="summary-grid" aria-label="Spending Summary">
+          <article class="stat-card accent">
+            <span class="stat-label">Total Spending</span>
+            <strong id="stat-total" class="stat-value">$0.00</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Active Transactions</span>
+            <strong id="stat-count" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Average Expense</span>
+            <strong id="stat-average" class="stat-value">$0.00</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Top Category</span>
+            <strong id="stat-top-category" class="stat-value stat-small">None</strong>
+          </article>
+        </section>
+
+        <!-- Category & Payment Breakdowns -->
+        <section class="breakdown-grid">
+          <div class="panel">
+            <h2 class="panel-title">Spending by Category</h2>
+            <div id="category-breakdown" class="pill-list">
+              <span class="muted">No active expenses yet.</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">Spending by Payment Method</h2>
+            <div id="payment-breakdown" class="pill-list">
+              <span class="muted">No active expenses yet.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add / Edit Expense Form + Archive Prior Month -->
+        <section class="actions-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 id="expense-form-title" class="panel-title">Log New Expense</h2>
+              <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">
+                Cancel Edit
+              </button>
+            </div>
+            <form id="expense-form" class="expense-form">
+              <input type="hidden" id="expense-id" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expense-title">Title</label>
+                  <input
+                    type="text"
+                    id="expense-title"
+                    placeholder="e.g., Grocery Run"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="expense-amount">Amount</label>
+                  <input
+                    type="number"
+                    id="expense-amount"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="form-group">
+                  <label for="expense-category">Category</label>
+                  <input
+                    type="text"
+                    id="expense-category"
+                    list="category-suggestions"
+                    placeholder="e.g., Food"
+                    required
+                  />
+                  <datalist id="category-suggestions">
+                    <option value="Food"></option>
+                    <option value="Transport"></option>
+                    <option value="Housing"></option>
+                    <option value="Utilities"></option>
+                    <option value="Entertainment"></option>
+                    <option value="Healthcare"></option>
+                    <option value="Shopping"></option>
+                  </datalist>
+                </div>
+                <div class="form-group">
+                  <label for="expense-date">Date</label>
+                  <input type="date" id="expense-date" required />
+                </div>
+                <div class="form-group">
+                  <label for="expense-payment">Payment Method</label>
+                  <select id="expense-payment" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="E-Wallet">E-Wallet</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" id="expense-submit-btn" class="btn btn-primary">
+                Add Expense
+              </button>
+            </form>
+          </div>
+
+          <!-- Archive Prior Months Card -->
+          <div class="panel">
+            <h2 class="panel-title">Archive Prior Months</h2>
+            <p class="panel-desc">
+              Move all active expenses dated before a selected month into the archive collection.
+            </p>
+            <form id="archive-form" class="archive-form">
+              <div class="form-group">
+                <label for="archive-month">Cutoff Month (YYYY-MM)</label>
+                <input type="month" id="archive-month" required />
+              </div>
+              <div class="archive-actions">
+                <button type="submit" class="btn btn-secondary">Archive Prior Expenses</button>
+                <button type="button" id="toggle-archived-btn" class="btn btn-outline">
+                  View Archived
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Active Expenses Table with Filtering, Sorting, Bulk Reclassify & Pagination -->
+        <section class="panel">
+          <div class="panel-header wrap">
+            <h2 class="panel-title">Active Expenses</h2>
+            <form id="filter-form" class="filter-bar">
+              <input
+                type="text"
+                id="filter-category"
+                placeholder="Filter category..."
+                aria-label="Filter by category"
+              />
+              <input type="date" id="filter-start" aria-label="Start date" title="Start date" />
+              <input type="date" id="filter-end" aria-label="End date" title="End date" />
+              <select id="filter-sortBy" aria-label="Sort field">
+                <option value="date">Sort: Date</option>
+                <option value="amount">Sort: Amount</option>
+                <option value="title">Sort: Title</option>
+                <option value="category">Sort: Category</option>
+              </select>
+              <select id="filter-order" aria-label="Sort direction">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+              <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm">
+                Reset
+              </button>
+            </form>
+          </div>
+
+          <!-- Bulk Reclassify Toolbar (visible when checkboxes are selected) -->
+          <div id="bulk-bar" class="bulk-bar hidden">
+            <span id="bulk-count">0 selected</span>
+            <input
+              type="text"
+              id="bulk-category-input"
+              placeholder="New category name..."
+              aria-label="New category for selected expenses"
+            />
+            <button type="button" id="bulk-update-btn" class="btn btn-secondary btn-sm">
+              Reclassify Selected
+            </button>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input type="checkbox" id="select-all" aria-label="Select all expenses" />
+                  </th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Payment</th>
+                  <th class="text-right">Amount</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Loading expenses...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="pagination-info" class="muted">Showing 0 records</span>
+            <div class="pagination-controls">
+              <button type="button" id="prev-page-btn" class="btn btn-outline btn-sm" disabled>
+                Previous
+              </button>
+              <button type="button" id="next-page-btn" class="btn btn-outline btn-sm" disabled>
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Archived Expenses Viewer (toggleable) -->
+        <section id="archived-section" class="panel hidden">
+          <div class="panel-header">
+            <h2 class="panel-title">Archived Expenses</h2>
+            <button type="button" id="close-archived-btn" class="btn btn-ghost btn-sm">Hide</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Expense Date</th>
+                  <th>Payment</th>
+                  <th>Archived On</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="archived-tbody">
+                <tr>
+                  <td colspan="6" class="empty-cell">No archived records.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
